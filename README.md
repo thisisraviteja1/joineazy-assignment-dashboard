@@ -3,7 +3,7 @@
 A responsive dashboard for a student-assignment system with two roles: **Student** and **Admin (Professor)**.
 Built with **React + Tailwind CSS** as the Joineazy Frontend Intern assignment (Task 1).
 
-- **Live demo:** _add your Vercel link here_
+- **Live demo:** https://joineazy-assignment-dashboard-pi.vercel.app
 - **Demo video:** _add your video link here_
 
 ![Student view](docs/screenshots/student.png)
@@ -48,7 +48,7 @@ Built with **React + Tailwind CSS** as the Joineazy Frontend Intern assignment (
 Requires Node.js 18+.
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/thisisraviteja1/joineazy-assignment-dashboard.git
 cd joineazy-assignment-dashboard
 npm install
 npm run dev        # http://localhost:5173
