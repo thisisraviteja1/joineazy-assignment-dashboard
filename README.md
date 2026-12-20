@@ -4,7 +4,7 @@ A responsive dashboard for a student-assignment system with two roles: **Student
 Built with **React + Tailwind CSS** as the Joineazy Frontend Intern assignment (Task 1).
 
 - **Live demo:** https://joineazy-assignment-dashboard-pi.vercel.app
-- **Demo video:** [Watch the demo (2:53, with voice-over and captions)](https://github.com/thisisraviteja1/joineazy-assignment-dashboard/blob/main/docs/demo-video.mp4)
+- **Demo video:** [Watch the demo (2:53, with voice-over and captions)](https://joineazy-assignment-dashboard-pi.vercel.app/demo-video.mp4)
 
 ![Student view](docs/screenshots/student.png)
 
