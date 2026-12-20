@@ -7,8 +7,7 @@ export const getAssignedStudentIds = (assignment, students) =>
 export const isAssignedTo = (assignment, studentId) =>
   assignment.assignedTo === 'all' || assignment.assignedTo.includes(studentId)
 
-export const hasSubmitted = (submissions, assignmentId, studentId) =>
-  Boolean(submissions[assignmentId]?.[studentId])
+export const hasSubmitted = (submissions, assignmentId, studentId) => Boolean(submissions[assignmentId]?.[studentId])
 
 // Status shown to a student for one assignment.
 export const studentStatus = (assignment, submissions, studentId) => {

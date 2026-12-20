@@ -44,7 +44,11 @@ export default function Modal({ open, onClose, title, children, footer, size = '
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 animate-fade-in bg-slate-900/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div
+        className="absolute inset-0 animate-fade-in bg-slate-900/50 backdrop-blur-sm"
+        onClick={onClose}
+        aria-hidden="true"
+      />
       <div
         ref={panelRef}
         role="dialog"
@@ -57,7 +61,9 @@ export default function Modal({ open, onClose, title, children, footer, size = '
             {title}
           </h2>
           <button onClick={onClose} className="btn-ghost -mr-2 px-2 py-1" aria-label="Close dialog">
-            <span aria-hidden="true" className="text-xl leading-none">×</span>
+            <span aria-hidden="true" className="text-xl leading-none">
+              ×
+            </span>
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>

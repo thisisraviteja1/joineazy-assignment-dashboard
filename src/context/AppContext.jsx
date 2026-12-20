@@ -38,10 +38,7 @@ export function AppProvider({ children }) {
     if (status === 'ready' && data) saveState(data)
   }, [data, status])
 
-  const currentUser = useMemo(
-    () => data?.users.find((u) => u.id === currentUserId) ?? null,
-    [data, currentUserId],
-  )
+  const currentUser = useMemo(() => data?.users.find((u) => u.id === currentUserId) ?? null, [data, currentUserId])
 
   const login = (userId) => {
     localStorage.setItem(SESSION_KEY, userId)

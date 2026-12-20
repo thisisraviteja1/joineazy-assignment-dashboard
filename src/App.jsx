@@ -1,7 +1,45 @@
+import { AppProvider, useApp } from './context/AppContext'
+import { useTheme } from './hooks/useTheme'
+import Header from './components/layout/Header'
+import LoginPage from './components/auth/LoginPage'
+import StudentDashboard from './components/student/StudentDashboard'
+import AdminDashboard from './components/admin/AdminDashboard'
+import LoadingState from './components/common/LoadingState'
+import ErrorState from './components/common/ErrorState'
+
+function AppContent() {
+  const { status, error, retry, resetDemoData, currentUser } = useApp()
+
+  if (status === 'loading') {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <LoadingState />
+      </div>
+    )
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="px-4 py-16">
+        <ErrorState message={error} onRetry={retry} onReset={resetDemoData} />
+      </div>
+    )
+  }
+
+  if (!currentUser) return <LoginPage />
+  return currentUser.role === 'admin' ? <AdminDashboard /> : <StudentDashboard />
+}
+
 export default function App() {
+  const { theme, toggleTheme } = useTheme()
   return (
-    <main className="grid min-h-screen place-items-center">
-      <h1 className="text-2xl font-semibold">Assignment & Review Dashboard</h1>
-    </main>
+    <AppProvider>
+      <div className="min-h-screen">
+        <Header theme={theme} onToggleTheme={toggleTheme} />
+        <main>
+          <AppContent />
+        </main>
+      </div>
+    </AppProvider>
   )
 }

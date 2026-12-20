@@ -8,7 +8,10 @@ export default function FilterBar({ filters, onChange, statusOptions }) {
         <label htmlFor="search" className="sr-only">
           Search assignments
         </label>
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+        <span
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          aria-hidden="true"
+        >
           🔍
         </span>
         <input
