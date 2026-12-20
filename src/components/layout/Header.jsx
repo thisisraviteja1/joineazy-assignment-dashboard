@@ -14,20 +14,20 @@ export default function Header({ theme, onToggleTheme }) {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <div
-            className="grid h-9 w-9 place-items-center rounded-lg bg-brand-600 font-bold text-white"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-600 font-bold text-white"
             aria-hidden="true"
           >
             J
           </div>
           <div className="leading-tight">
-            <div className="whitespace-nowrap text-sm font-semibold">Assignment Dashboard</div>
+            <div className="text-sm font-semibold">Assignment Dashboard</div>
             <div className="hidden text-xs text-slate-500 dark:text-slate-400 sm:block">Joineazy</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <button
             onClick={onToggleTheme}
             className="btn-ghost px-2.5"
