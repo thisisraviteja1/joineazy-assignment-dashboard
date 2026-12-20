@@ -45,8 +45,8 @@ export default function StudentDashboard() {
         <p className="text-sm text-slate-500 dark:text-slate-400">Here’s what’s on your plate.</p>
       </div>
 
-      <section aria-label="Your progress" className="mb-6 grid gap-4 lg:grid-cols-4">
-        <div className="card p-5 lg:col-span-2">
+      <section aria-label="Your progress" className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="card col-span-2 p-5">
           <div className="flex items-baseline justify-between">
             <h2 className="text-sm font-medium text-slate-500 dark:text-slate-400">Overall progress</h2>
             <span className="text-sm font-semibold">

@@ -22,7 +22,7 @@ export default function Header({ theme, onToggleTheme }) {
             J
           </div>
           <div className="leading-tight">
-            <div className="text-sm font-semibold">Assignment Dashboard</div>
+            <div className="whitespace-nowrap text-sm font-semibold">Assignment Dashboard</div>
             <div className="hidden text-xs text-slate-500 dark:text-slate-400 sm:block">Joineazy</div>
           </div>
         </div>
@@ -49,8 +49,11 @@ export default function Header({ theme, onToggleTheme }) {
                   </div>
                 </div>
               </div>
-              <button onClick={logout} className="btn-secondary px-3 py-1.5">
-                Switch user
+              <button onClick={logout} className="btn-secondary whitespace-nowrap px-3 py-1.5" aria-label="Switch user">
+                <span className="hidden sm:inline">Switch user</span>
+                <span className="sm:hidden" aria-hidden="true">
+                  ⇄ Switch
+                </span>
               </button>
             </>
           )}
