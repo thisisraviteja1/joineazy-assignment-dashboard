@@ -61,7 +61,7 @@ export default function StudentAssignmentCard({ assignment, status, submittedAt,
           </button>
         ) : (
           <button className="btn-primary" onClick={() => onSubmit(assignment)}>
-            Mark as submitted
+            Submit
           </button>
         )}
       </div>
