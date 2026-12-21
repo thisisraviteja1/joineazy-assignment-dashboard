@@ -4,7 +4,7 @@ A React and Tailwind CSS take-home for Joineazy Frontend Intern Round 1. Profess
 
 [Live dashboard](https://joineazy-assignment-dashboard-pi.vercel.app) · [Existing demo recording](https://joineazy-assignment-dashboard-pi.vercel.app/demo-video.mp4) · [Recording script](docs/DEMO_VIDEO_SCRIPT.md)
 
-**Updated demo video** — [Paste the new recording URL here]
+**Updated demo video** — [Watch the current captioned walkthrough](https://joineazy-assignment-dashboard-pi.vercel.app/dashboard-demo.mp4)
 
 ![Student progress and assignments](docs/screenshots/student.png)
 
