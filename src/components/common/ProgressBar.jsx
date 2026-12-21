@@ -1,3 +1,4 @@
+// Convert counts to a percentage while handling an empty class.
 export default function ProgressBar({ value, total, label, size = 'md' }) {
   const pct = total === 0 ? 0 : Math.round((value / total) * 100)
   const color = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-brand-500' : 'bg-amber-500'

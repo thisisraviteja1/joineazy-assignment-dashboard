@@ -1,6 +1,7 @@
 import StatusBadge from '../common/StatusBadge'
 import { formatDate, formatDateTime, relativeDue } from '../../utils/dates'
 
+// Show the student's own status and allow submission once.
 export default function StudentAssignmentCard({ assignment, status, submittedAt, professorName, onSubmit }) {
   const overdue = status === 'overdue'
 

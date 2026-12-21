@@ -1,14 +1,14 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useApp } from '../../context/AppContext'
-import { applyFilters, getAssignedStudentIds } from '../../utils/assignments'
-import { isOverdue } from '../../utils/dates'
-import AdminAssignmentCard from './AdminAssignmentCard'
-import AssignmentFormModal from './AssignmentFormModal'
-import ConfirmDialog from '../common/ConfirmDialog'
-import FilterBar from '../common/FilterBar'
-import EmptyState from '../common/EmptyState'
-import StatCard from '../common/StatCard'
-import Toast from '../common/Toast'
+import { useApp } from '../context/AppContext'
+import { applyFilters, getAssignedStudentIds } from '../utils/assignments'
+import { isOverdue } from '../utils/dates'
+import AdminAssignmentCard from './admin/AdminAssignmentCard'
+import AssignmentForm from './AssignmentForm'
+import ConfirmDialog from './common/ConfirmDialog'
+import FilterBar from './common/FilterBar'
+import EmptyState from './common/EmptyState'
+import StatCard from './common/StatCard'
+import Toast from './common/Toast'
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All assignments' },
@@ -17,6 +17,7 @@ const STATUS_OPTIONS = [
   { value: 'complete', label: 'Fully submitted' },
 ]
 
+// Show the professor's assignments and manage the create, edit and delete dialogs.
 export default function AdminDashboard() {
   const { currentUser, assignments, students, submissions, createAssignment, updateAssignment, deleteAssignment } =
     useApp()
@@ -30,12 +31,15 @@ export default function AdminDashboard() {
   // Professors only see assignments they created.
   const mine = useMemo(() => assignments.filter((a) => a.createdBy === currentUser.id), [assignments, currentUser.id])
 
+  // Resolve the audience so the roster and completion bar count the same students.
   const studentsFor = (a) => {
     const ids = getAssignedStudentIds(a, students)
     return students.filter((s) => ids.includes(s.id))
   }
+  // Count only current recipients who have submitted.
   const submittedFor = (a) => studentsFor(a).filter((s) => submissions[a.id]?.[s.id]).length
 
+  // Derive the status for filtering from the latest data.
   const getStatus = (a) => {
     const assigned = studentsFor(a).length
     if (assigned > 0 && submittedFor(a) === assigned) return 'complete'
@@ -53,14 +57,17 @@ export default function AdminDashboard() {
   const avgRate = totals.expected ? Math.round((totals.received / totals.expected) * 100) : 0
   const visible = applyFilters(mine, filters, getStatus)
 
+  // Start a blank form for a new assignment.
   const openCreate = () => {
     setEditing(null)
     setFormOpen(true)
   }
+  // Prefill the form with the selected assignment.
   const openEdit = (a) => {
     setEditing(a)
     setFormOpen(true)
   }
+  // Create or edit based on which form the professor opened.
   const handleSave = (fields) => {
     if (editing) {
       updateAssignment(editing.id, fields)
@@ -72,6 +79,7 @@ export default function AdminDashboard() {
     setFormOpen(false)
     setEditing(null)
   }
+  // Delete only after the professor confirms.
   const handleDelete = () => {
     deleteAssignment(deleting.id)
     setToast(`Deleted “${deleting.title}”`)
@@ -142,7 +150,7 @@ export default function AdminDashboard() {
       )}
 
       {formOpen && (
-        <AssignmentFormModal
+        <AssignmentForm
           key={editing?.id ?? 'new'}
           initial={editing}
           students={students}

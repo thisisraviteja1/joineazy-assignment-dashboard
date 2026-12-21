@@ -2,11 +2,12 @@ import { AppProvider, useApp } from './context/AppContext'
 import { useTheme } from './hooks/useTheme'
 import Header from './components/layout/Header'
 import LoginPage from './components/auth/LoginPage'
-import StudentDashboard from './components/student/StudentDashboard'
-import AdminDashboard from './components/admin/AdminDashboard'
+import StudentDashboard from './components/StudentDashboard'
+import AdminDashboard from './components/AdminDashboard'
 import LoadingState from './components/common/LoadingState'
 import ErrorState from './components/common/ErrorState'
 
+// Choose the active dashboard only once saved data is available.
 function AppContent() {
   const { status, error, retry, resetDemoData, currentUser } = useApp()
 
@@ -38,6 +39,7 @@ function AppContent() {
   )
 }
 
+// Render the shared header and provide dashboard state to both roles.
 export default function App() {
   const { theme, toggleTheme } = useTheme()
   return (

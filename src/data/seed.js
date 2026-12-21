@@ -1,9 +1,11 @@
 // Seed data loaded the first time the app runs (or after "Reset demo data").
 // Dates are generated relative to today so the demo always has upcoming and overdue work.
 
+// Generate deadlines relative to the local demo date.
 const daysFromToday = (n) => {
   const d = new Date()
   d.setDate(d.getDate() + n)
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
   return d.toISOString().slice(0, 10)
 }
 
@@ -17,6 +19,7 @@ export const SEED_USERS = [
   { id: 's5', name: 'Rohan Gupta', email: 'rohan@student.edu', role: 'student' },
 ]
 
+// Include both class-wide and selected work to demonstrate visibility.
 export const buildSeedAssignments = () => [
   {
     id: 'as1',

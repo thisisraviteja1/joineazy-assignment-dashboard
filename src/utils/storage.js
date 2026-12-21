@@ -9,6 +9,7 @@ const LATENCY_MS = 350
 
 const wait = (ms = LATENCY_MS) => new Promise((resolve) => setTimeout(resolve, ms))
 
+// Create a fresh set of examples for first use and reset.
 export const buildSeedState = () => ({
   users: SEED_USERS,
   assignments: buildSeedAssignments(),
@@ -18,6 +19,7 @@ export const buildSeedState = () => ({
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 const isText = (value) => typeof value === 'string' && value.trim().length > 0
 
+// Check the fields used by the cards and filters before rendering.
 function isAssignment(a) {
   if (!isRecord(a)) return false
   const fields = [a.id, a.title, a.description, a.driveLink, a.dueDate, a.createdBy, a.createdAt]
@@ -25,6 +27,7 @@ function isAssignment(a) {
   return fields.every(isText) && validAudience && /^https?:\/\//i.test(a.driveLink)
 }
 
+// Reject incomplete accounts, assignments or submission maps before rendering.
 function isValidState(state) {
   if (!isRecord(state)) return false
   const { users, assignments, submissions } = state
@@ -42,6 +45,7 @@ function isValidState(state) {
   )
 }
 
+// Seed an empty browser or validate its existing dashboard.
 export async function loadState() {
   await wait()
   const raw = localStorage.getItem(STORAGE_KEY)
@@ -55,10 +59,12 @@ export async function loadState() {
   return parsed
 }
 
+// Store the shared snapshot so a refresh preserves changes.
 export function saveState(state) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
 }
 
+// Replace saved work with a fresh demo for the next walkthrough.
 export async function resetState() {
   await wait()
   const seed = buildSeedState()
@@ -66,4 +72,5 @@ export async function resetState() {
   return seed
 }
 
+// Give new records stable keys for editing and tracking submissions.
 export const createId = (prefix) => `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`

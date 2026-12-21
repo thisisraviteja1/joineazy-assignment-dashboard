@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import Modal from '../common/Modal'
-import { todayISO } from '../../utils/dates'
+import Modal from './common/Modal'
+import { todayISO } from '../utils/dates'
 
 const EMPTY = { title: '', description: '', dueDate: '', driveLink: '', assignedTo: 'all' }
 
+// Allow web links so students can open the submission folder safely.
 const isValidUrl = (v) => {
   try {
     const u = new URL(v)
@@ -13,6 +14,7 @@ const isValidUrl = (v) => {
   }
 }
 
+// Check all required fields before updating shared data.
 function validate(values) {
   const errors = {}
   if (!values.title.trim()) errors.title = 'Title is required.'
@@ -35,22 +37,25 @@ function ErrorText({ errors, k }) {
 
 // Used for both "Create" and "Edit". The parent mounts it only while open (with a key),
 // so the form state is initialised fresh from `initial` each time.
-export default function AssignmentFormModal({ initial, students, onSave, onClose }) {
+export default function AssignmentForm({ initial, students, onSave, onClose }) {
   const [values, setValues] = useState(() => (initial ? { ...EMPTY, ...initial } : { ...EMPTY }))
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState(false)
 
+  // Refresh validation after the first save attempt so corrections appear immediately.
   const update = (key, value) => {
     const next = { ...values, [key]: value }
     setValues(next)
     if (touched) setErrors(validate(next))
   }
 
+  // Add or remove one recipient without changing other selections.
   const toggleStudent = (id) => {
     const current = values.assignedTo === 'all' ? [] : values.assignedTo
     update('assignedTo', current.includes(id) ? current.filter((s) => s !== id) : [...current, id])
   }
 
+  // Pass trimmed, validated fields back to the dashboard.
   const handleSubmit = (e) => {
     e.preventDefault()
     setTouched(true)
@@ -66,6 +71,7 @@ export default function AssignmentFormModal({ initial, students, onSave, onClose
     })
   }
 
+  // Associate each input with its error message for screen readers.
   const field = (key) => ({
     id: `f-${key}`,
     'aria-invalid': Boolean(errors[key]),

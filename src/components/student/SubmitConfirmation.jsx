@@ -1,5 +1,6 @@
 import ConfirmDialog from '../common/ConfirmDialog'
 
+// Keep the Drive link available until the student confirms.
 export default function SubmitConfirmation({ assignment, onConfirm, onCancel }) {
   if (!assignment) return null
 

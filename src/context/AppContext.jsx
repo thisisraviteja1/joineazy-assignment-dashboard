@@ -59,6 +59,7 @@ export function AppProvider({ children }) {
 
   const currentUser = useMemo(() => data?.users.find((u) => u.id === currentUserId) ?? null, [data, currentUserId])
 
+  // Keep the selected account across refreshes and clear it on logout.
   const switchUser = (userId) => {
     try {
       if (userId) localStorage.setItem(SESSION_KEY, userId)
@@ -82,6 +83,7 @@ export function AppProvider({ children }) {
     return assignment
   }
 
+  // Replace only the owner's matching assignment so other records are unchanged.
   const updateAssignment = (id, fields) => {
     setData((d) => ({
       ...d,
@@ -92,6 +94,7 @@ export function AppProvider({ children }) {
     }))
   }
 
+  // Remove the assignment and its submissions together to avoid orphaned records.
   const deleteAssignment = (id) => {
     setData((d) => {
       const target = d.assignments.find((a) => a.id === id)
@@ -133,6 +136,7 @@ export function AppProvider({ children }) {
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }
 
+// Access shared state and report a missing provider early.
 export function useApp() {
   const ctx = useContext(AppContext)
   if (!ctx) throw new Error('useApp must be used inside <AppProvider>')

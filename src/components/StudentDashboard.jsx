@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useApp } from '../../context/AppContext'
-import { applyFilters, isAssignedTo, studentStatus } from '../../utils/assignments'
-import StudentAssignmentCard from './StudentAssignmentCard'
-import SubmitConfirmation from './SubmitConfirmation'
-import ProgressBar from '../common/ProgressBar'
-import StatCard from '../common/StatCard'
-import FilterBar from '../common/FilterBar'
-import EmptyState from '../common/EmptyState'
-import Toast from '../common/Toast'
+import { useApp } from '../context/AppContext'
+import { applyFilters, isAssignedTo, studentStatus } from '../utils/assignments'
+import StudentAssignmentCard from './student/StudentAssignmentCard'
+import SubmitConfirmation from './student/SubmitConfirmation'
+import ProgressBar from './common/ProgressBar'
+import StatCard from './common/StatCard'
+import FilterBar from './common/FilterBar'
+import EmptyState from './common/EmptyState'
+import Toast from './common/Toast'
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All statuses' },
@@ -16,6 +16,7 @@ const STATUS_OPTIONS = [
   { value: 'submitted', label: 'Submitted' },
 ]
 
+// Show assigned work and keep overall progress independent of search filters.
 export default function StudentDashboard() {
   const { currentUser, assignments, submissions, users, markSubmitted } = useApp()
   const [filters, setFilters] = useState({ query: '', status: 'all', sort: 'due-asc' })
@@ -26,12 +27,14 @@ export default function StudentDashboard() {
   // Each student only sees assignments assigned to them.
   const mine = useMemo(() => assignments.filter((a) => isAssignedTo(a, currentUser.id)), [assignments, currentUser.id])
 
+  // Derive the status for filtering from the latest data.
   const getStatus = (a) => studentStatus(a, submissions, currentUser.id)
   const submittedCount = mine.filter((a) => getStatus(a) === 'submitted').length
   const overdueCount = mine.filter((a) => getStatus(a) === 'overdue').length
   const visible = applyFilters(mine, filters, getStatus)
   const professorName = (id) => users.find((u) => u.id === id)?.name
 
+  // Record the submission only after the student confirms.
   const handleConfirm = (assignment) => {
     markSubmitted(assignment.id)
     setConfirming(null)
