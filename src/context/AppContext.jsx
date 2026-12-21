@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { createId, loadState, resetState, saveState } from '../services/mockApi'
+import { buildSeedState, createId, loadState, resetState, saveState } from '../utils/storage'
 
 const AppContext = createContext(null)
 const SESSION_KEY = 'jz-session-user'
 
+// Share one dashboard state across both roles so submissions update the same records.
 export function AppProvider({ children }) {
   const [data, setData] = useState(null) // { users, assignments, submissions }
   const [status, setStatus] = useState('loading') // loading | ready | error
@@ -16,38 +17,57 @@ export function AppProvider({ children }) {
     }
   })
 
-  const load = useCallback(async () => {
-    setStatus('loading')
-    setError(null)
+  // Recover malformed records automatically while keeping storage permission errors actionable.
+  const load = useCallback(async (readState) => {
     try {
-      const state = await loadState()
+      const state = await readState()
       setData(state)
+      setError(null)
       setStatus('ready')
     } catch (e) {
-      setError(e.message || 'Could not load saved data.')
+      if (e instanceof SyntaxError) {
+        setData(buildSeedState())
+        setError('Saved data was damaged. The demo assignments and accounts have been restored.')
+        setStatus('ready')
+        return
+      }
+      setError('Could not access saved data. Allow browser storage and try again.')
       setStatus('error')
     }
   }, [])
 
   useEffect(() => {
-    load()
+    void load(loadState)
   }, [load])
+
+  // Show the skeleton while retrying a read or resetting the demo.
+  const reload = (readState) => {
+    setStatus('loading')
+    load(readState)
+  }
 
   // Persist every change so data survives a page refresh.
   useEffect(() => {
-    if (status === 'ready' && data) saveState(data)
+    if (status !== 'ready' || !data) return
+    try {
+      saveState(data)
+    } catch {
+      setError('Changes could not be saved. Check browser storage. Retrying reloads the last saved data.')
+      setStatus('error')
+    }
   }, [data, status])
 
   const currentUser = useMemo(() => data?.users.find((u) => u.id === currentUserId) ?? null, [data, currentUserId])
 
-  const login = (userId) => {
-    localStorage.setItem(SESSION_KEY, userId)
-    setCurrentUserId(userId)
-  }
-
-  const logout = () => {
-    localStorage.removeItem(SESSION_KEY)
-    setCurrentUserId(null)
+  const switchUser = (userId) => {
+    try {
+      if (userId) localStorage.setItem(SESSION_KEY, userId)
+      else localStorage.removeItem(SESSION_KEY)
+      setCurrentUserId(userId)
+    } catch {
+      setError('Allow browser storage to switch accounts.')
+      setStatus('error')
+    }
   }
 
   // ---- Admin actions -------------------------------------------------------
@@ -92,29 +112,22 @@ export function AppProvider({ children }) {
     }))
   }
 
-  const resetDemoData = async () => {
-    setStatus('loading')
-    const state = await resetState()
-    setData(state)
-    setStatus('ready')
-  }
-
   const value = {
     status,
     error,
-    retry: load,
+    retry: () => reload(loadState),
     users: data?.users ?? [],
     students: data?.users.filter((u) => u.role === 'student') ?? [],
     assignments: data?.assignments ?? [],
     submissions: data?.submissions ?? {},
     currentUser,
-    login,
-    logout,
+    login: switchUser,
+    logout: () => switchUser(null),
     createAssignment,
     updateAssignment,
     deleteAssignment,
     markSubmitted,
-    resetDemoData,
+    resetDemoData: () => reload(resetState),
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

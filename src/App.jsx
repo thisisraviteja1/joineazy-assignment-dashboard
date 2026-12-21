@@ -26,8 +26,16 @@ function AppContent() {
     )
   }
 
-  if (!currentUser) return <LoginPage />
-  return currentUser.role === 'admin' ? <AdminDashboard /> : <StudentDashboard />
+  return (
+    <>
+      {error && (
+        <p role="alert" className="mx-auto max-w-xl rounded-lg bg-amber-100 p-4 text-sm text-amber-950">
+          {error}
+        </p>
+      )}
+      {!currentUser ? <LoginPage /> : currentUser.role === 'admin' ? <AdminDashboard /> : <StudentDashboard />}
+    </>
+  )
 }
 
 export default function App() {
