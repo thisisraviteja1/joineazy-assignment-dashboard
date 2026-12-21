@@ -102,7 +102,7 @@ export default function AdminAssignmentCard({ assignment, assignedStudents, subm
                     <div className="text-xs text-slate-500 dark:text-slate-400">{s.email}</div>
                   </td>
                   <td className="py-2 pr-4">
-                    <StatusBadge status={subs[s.id] ? 'submitted' : 'not-submitted'} />
+                    <StatusBadge status={subs[s.id] ? 'submitted' : 'pending'} />
                   </td>
                   <td className="py-2 text-xs text-slate-500 dark:text-slate-400">
                     {subs[s.id] ? formatDateTime(subs[s.id]) : '—'}
