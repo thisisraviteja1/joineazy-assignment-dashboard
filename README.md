@@ -1,63 +1,57 @@
-# Assignment & Review Dashboard
+# Joineazy · Course assignments
 
-A React and Tailwind CSS take-home for Joineazy Frontend Intern Round 1. Professors assign work and review completion. Students open the linked Drive folder and confirm when they have submitted.
-
-[Live dashboard](https://joineazy-assignment-dashboard-pi.vercel.app) · [Existing demo recording](https://joineazy-assignment-dashboard-pi.vercel.app/demo-video.mp4) · [Recording script](docs/DEMO_VIDEO_SCRIPT.md)
-
-**Updated demo video** — [Watch the current captioned walkthrough](https://joineazy-assignment-dashboard-pi.vercel.app/dashboard-demo.mp4)
-
-![Student progress and assignments](docs/screenshots/student.png)
-
-## Run locally
-
-Use Node.js 22.12+ and npm.
-
-```bash
-git clone https://github.com/thisisraviteja1/joineazy-assignment-dashboard.git
-cd joineazy-assignment-dashboard
-npm install
-npm run dev
-```
-
-Open the URL Vite prints, normally http://localhost:5173. No backend, API key or environment file is required.
-
-- `npm test` runs the Vitest suite.
-- `npm run lint` checks the source with Oxlint.
-- `npm run build` generates the production app in `dist/`.
-- `npm run preview` serves that build locally.
+[Open the dashboard](https://joineazy-assignment-dashboard-pi.vercel.app) · Round 2 by Pole Raviteja
 
 ## Demo logins
 
-Choose Student or Professor, then click a name. No password is required. Use **Switch user** to return to the chooser. **Reset demo data** on that screen replaces local edits and submissions with fresh examples.
+All people, courses and records are sample data. Choose a card and press **Log in**, or enter the email and shared practice password `Course26`.
 
-| Role | Account | Email |
+| Role | Name | Email |
 | --- | --- | --- |
-| Admin / Professor | Dr. Anita Sharma | anita.sharma@uni.edu |
-| Admin / Professor | Prof. Rahul Verma | rahul.verma@uni.edu |
-| Student | Aarav Patel | aarav@student.edu |
-| Student | Diya Reddy | diya@student.edu |
-| Student | Kabir Singh | kabir@student.edu |
-| Student | Meera Nair | meera@student.edu |
-| Student | Rohan Gupta | rohan@student.edu |
+| Professor | Meera Rao | meera@demo.test |
+| Group leader | Asha Patel | asha@demo.test |
+| Member | Kabir Shah | kabir@demo.test |
+| No group | Riya Sen | riya@demo.test |
 
-## Features
+In Web Engineering, search for **Component library** as Asha. Confirm submission, log out and sign in as Kabir in the same tab. The same timestamp appears. As Meera, open **Track submissions** to see Orbit and Nova. As Riya, join Orbit or create another group. Start a fresh private session to repeat with clean data.
 
-- Students see assigned work, deadlines, Drive links, status badges and overall progress. **Submit → Confirm submission** records a timestamp. Cancel leaves progress unchanged.
-- Professors create, edit and delete their own assignments, targeting everyone or selected students. Each roster shows Submitted or Pending and the percentage of recipients who submitted.
-- Both dashboards support search, status filtering, deadline sorting, responsive layouts and a saved light or dark theme. Late, unsubmitted work appears red.
-- A skeleton appears during loading. Empty lists and unmatched searches have separate messages. Invalid saved records restore the examples with a warning. Storage access failures offer retry and reset.
-- Seeded Drive links are illustrative. Enter a shared folder URL when creating real examples. Uploads happen outside the dashboard. The app records confirmation only.
+## Setup
 
-| Confirmation | Professor view | Mobile |
-| --- | --- | --- |
-| ![Confirm](docs/screenshots/confirm.png) | ![Roster](docs/screenshots/admin-dark.png) | ![Mobile dashboard](docs/screenshots/mobile.png) |
+Use Node 24 LTS with npm. From the repository root run
 
-## How it works
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
-- `src/App.jsx` selects a view using the session and loading state.
-- `src/context/AppContext.jsx` holds users, assignments and timestamps in one React state object. The dashboards derive counts from the full assigned list before applying filters.
-- `src/components/StudentDashboard.jsx`, `AdminDashboard.jsx` and `AssignmentForm.jsx` handle student activity, review and validation.
-- `src/data/seed.js` generates dates relative to the day the demo starts. `src/utils/storage.js` validates and persists the snapshot under `jz-dashboard-v1`.
-- `src/utils/assignments.js` and `dates.js` calculate visibility, status, sorting and deadlines.
+Open the local address Vite prints. Run `npm test` for Vitest, `npm run lint` for Oxlint and `npm run build` for production. Deploy the frontend directory as Vite with output directory dist.
 
-Role filtering is a UI simulation. Data stays in one browser profile on one origin. Use the same tab to demonstrate a student submission and its effect on the professor's roster. Clearing site data removes local changes.
+## Design choices
+
+Course cards show completion before students open the deadline queue. Text labels accompany colours for pending, overdue and submitted work. The accessible modal supports Escape and focus trapping. Individual work targets everyone or a selection. Group work uses one record per course team so the leader and members see the same acknowledgement. The professor denominator counts existing groups, excluding ungrouped students.
+
+```text
+App
+  AppProvider → localStorage adapter → sample data
+  Header → theme and logout
+  LoginPage → login and registration
+  Courses → course list and filtered assignments
+    Teams → membership
+    AssignmentForm → professor editing
+    FilterBar / ProgressBar / Modal / Toast
+```
+
+## Screenshots
+
+![Course overview](docs/screenshots/courses.png)
+![Professor tracking](docs/screenshots/tracking.png)
+![Member after leader acknowledgement](docs/screenshots/member.png)
+<img src="docs/screenshots/mobile2.png" width="320" alt="Mobile assignment list">
+
+## Known limitations
+
+- This is a browser-only mock. Practice passwords and an unsigned session are stored locally. Never enter real credentials. Use one tab, since simultaneous tabs can overwrite changes.
+- Students share three courses. New professors get all three with their own assignments. Seed professors split the teaching load. Membership is fixed after joining and includes earlier team acknowledgements.
+- Seed links open OneDrive home. Professors can supply folder URLs. Uploads are external and confirmation is self-reported. Deadlines use local time and accept late acknowledgements.
+- Assignment type is fixed after creation to preserve tracking. The new storage key leaves Round 1 data separate.
