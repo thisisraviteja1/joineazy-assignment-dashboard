@@ -2,9 +2,9 @@
 // It adds a short artificial delay so the UI can show realistic loading states,
 // and keeps all persistence logic in one place so it could be swapped for a real API later.
 
-import { SEED_USERS, buildSeedAssignments, buildSeedSubmissions } from '../data/seed'
+import { groups, SEED_USERS, buildSeedAssignments, buildSeedSubmissions } from '../data/seed'
 
-const STORAGE_KEY = 'jz-dashboard-v1'
+const STORAGE_KEY = 'jz-dashboard-v2'
 const LATENCY_MS = 350
 
 const wait = (ms = LATENCY_MS) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -12,6 +12,7 @@ const wait = (ms = LATENCY_MS) => new Promise((resolve) => setTimeout(resolve, m
 // Create a fresh set of examples for first use and reset.
 export const buildSeedState = () => ({
   users: SEED_USERS,
+  groups,
   assignments: buildSeedAssignments(),
   submissions: buildSeedSubmissions(),
 })
@@ -31,7 +32,7 @@ function isAssignment(a) {
 function isValidState(state) {
   if (!isRecord(state)) return false
   const { users, assignments, submissions } = state
-  if (!Array.isArray(users) || users.length !== SEED_USERS.length) return false
+  if (!Array.isArray(users) || !Array.isArray(state.groups) || users.length < SEED_USERS.length) return false
   if (
     !SEED_USERS.every((seed) =>
       users.some((u) => u?.id === seed.id && u.role === seed.role && isText(u.name) && isText(u.email)),

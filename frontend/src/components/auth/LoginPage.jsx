@@ -1,77 +1,32 @@
-import { useState } from 'react'
-import { useApp } from '../../context/AppContext'
-
-// Mock login: pick a seeded user. No real authentication, per the brief.
-export default function LoginPage() {
-  const { users, login, resetDemoData } = useApp()
-  const [role, setRole] = useState('student')
-
-  const visible = users.filter((u) => u.role === role)
-
-  return (
-    <div className="mx-auto max-w-xl px-4 py-10 sm:py-16">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold sm:text-3xl">Welcome back 👋</h1>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-          Choose a demo account to continue. This is a mock login — no password needed.
-        </p>
-      </div>
-
-      <div className="card mt-8 p-5 sm:p-6">
-        <div
-          role="tablist"
-          aria-label="Choose role"
-          className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
-        >
-          {[
-            { value: 'student', label: '🎓 Student' },
-            { value: 'admin', label: '👩‍🏫 Professor' },
-          ].map((r) => (
-            <button
-              key={r.value}
-              role="tab"
-              aria-selected={role === r.value}
-              onClick={() => setRole(r.value)}
-              className={`rounded-md py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
-                role === r.value
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
-                  : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-
-        <ul className="mt-5 space-y-2" role="tabpanel">
-          {visible.map((u) => (
-            <li key={u.id}>
-              <button
-                onClick={() => login(u.id)}
-                className="group flex w-full items-center justify-between rounded-lg border border-slate-200 px-4 py-3 text-left transition hover:border-brand-400 hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:hover:border-brand-500 dark:hover:bg-brand-500/10"
-              >
-                <div>
-                  <div className="text-sm font-medium">{u.name}</div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">{u.email}</div>
-                </div>
-                <span className="text-sm text-brand-600 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 dark:text-brand-400">
-                  Continue →
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
-        Data is stored in your browser.{' '}
-        <button
-          onClick={resetDemoData}
-          className="font-medium text-brand-600 underline-offset-2 hover:underline dark:text-brand-400"
-        >
-          Reset demo data
-        </button>
-      </p>
-    </div>
-  )
+import {useState} from 'react'
+import {useApp} from '../../context/AppContext'
+export default function LoginPage(){
+const {users,register,login}=useApp()
+const [signup,mode]=useState(false),[error,warn]=useState('')
+function submit(e){
+e.preventDefault()
+const fields=Object.fromEntries(new FormData(e.target))
+fields.email=fields.email.trim().toLowerCase()
+const user=users.find(u=>u.email===fields.email)
+if(!signup)return user&&user.password===fields.password?login(user.id):warn('Email or password is incorrect.')
+fields.name=fields.name.trim()
+if(!fields.name||!fields.password.trim())return warn('Enter a name and a nonblank password.')
+if(user)return warn('This email is already registered.')
+register(fields)
 }
+return <div className="mx-auto grid max-w-4xl md:grid-cols-2 p-4 mt-6 md:mt-20">
+<section className="bg-indigo-950 text-white p-8 rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none">
+<p className="text-indigo-200 text-xs tracking-widest font-bold">JOINEAZY / CAMPUS</p>
+<h1 className="text-4xl font-bold tracking-tight my-6">Your semester,<br/>in one place.</h1>
+<p className="text-indigo-200 mb-4">Explore a demo account</p>
+{['Professor','Group leader','Member','No group'].map((label,i)=>{const u=users[[0,2,3,4][i]];return <button key={label} className="flex justify-between text-sm w-full rounded-xl bg-white/10 hover:bg-white/20 transition mb-2 p-3" onClick={()=>login(u.id)}><b>{u.name}</b><span>{label} →</span></button>})}</section>
+<form onSubmit={submit} key={String(signup)} className="card p-8 space-y-5 flex flex-col justify-center">
+<h2 className="text-2xl font-bold">{signup?'Create account':'Welcome back'}</h2>
+{signup&&<><label>Name<input className="input" name="name" required maxLength="45"/></label><label>Role<select className="input" name="role"><option value="student">Student</option><option value="admin">Professor</option></select></label></>}
+<label>Email<input required className="input" name="email" type="email"/></label>
+<label>Password · 6+ characters<input className="input" name="password" type="password" minLength="6" required/></label>
+{error&&<p role="alert" className="text-red-500">{error}</p>}
+<button className="btn-primary">{signup?'Register':'Log in'}</button>
+<button type="button" className="btn-ghost" onClick={()=>{warn('');mode(!signup)}}>{signup?'Back to login':'Register an account'}</button>
+<small>Local demo only. Use a practice password.</small>
+</form></div>}

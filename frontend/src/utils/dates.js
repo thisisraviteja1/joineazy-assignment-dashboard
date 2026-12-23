@@ -12,7 +12,7 @@ const startOfToday = () => {
 
 export const daysUntil = (dueDate) => Math.round((toLocalDate(dueDate) - startOfToday()) / 86400000)
 
-export const isOverdue = (dueDate) => daysUntil(dueDate) < 0
+export const isOverdue = (dueDate) => dueDate.includes('T') ? Date.parse(dueDate)<Date.now() : daysUntil(dueDate) < 0
 
 export const formatDate = (dueDate) =>
   toLocalDate(dueDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
