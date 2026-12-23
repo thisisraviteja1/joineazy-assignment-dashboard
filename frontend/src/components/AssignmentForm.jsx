@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Modal from './common/Modal'
 import { todayISO } from '../utils/dates'
 
-const EMPTY = { title: '', description: '', dueDate: '', driveLink: '', assignedTo: 'all' }
+const EMPTY = { group: false, title: '', description: '', dueDate: '', driveLink: '', assignedTo: 'all' }
 
 // Allow web links so students can open the submission folder safely.
 const isValidUrl = (v) => {
@@ -20,7 +20,7 @@ function validate(values) {
   if (!values.title.trim()) errors.title = 'Title is required.'
   if (!values.description.trim()) errors.description = 'Description is required.'
   if (!values.dueDate) errors.dueDate = 'Pick a due date.'
-  if (!values.driveLink.trim()) errors.driveLink = 'Drive link is required.'
+  if (!values.driveLink.trim()) errors.driveLink = 'OneDrive link is required.'
   else if (!isValidUrl(values.driveLink.trim())) errors.driveLink = 'Enter a valid URL starting with https://'
   if (values.assignedTo !== 'all' && values.assignedTo.length === 0) errors.assignedTo = 'Select at least one student.'
   return errors
@@ -63,6 +63,7 @@ export default function AssignmentForm({ initial, students, onSave, onClose }) {
     setErrors(errs)
     if (Object.keys(errs).length) return
     onSave({
+      group: values.group,
       title: values.title.trim(),
       description: values.description.trim(),
       dueDate: values.dueDate,
@@ -107,7 +108,6 @@ export default function AssignmentForm({ initial, students, onSave, onClose }) {
             className="input"
             value={values.title}
             onChange={(e) => update('title', e.target.value)}
-            placeholder="e.g. React Hooks Worksheet"
           />
           <ErrorText errors={errors} k="title" />
         </div>
@@ -122,7 +122,6 @@ export default function AssignmentForm({ initial, students, onSave, onClose }) {
             className="input resize-y"
             value={values.description}
             onChange={(e) => update('description', e.target.value)}
-            placeholder="What should students do?"
           />
           <ErrorText errors={errors} k="description" />
         </div>
@@ -130,11 +129,11 @@ export default function AssignmentForm({ initial, students, onSave, onClose }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="f-dueDate" className="label">
-              Due date
+              Deadline
             </label>
             <input
               {...field('dueDate')}
-              type="date"
+              type="datetime-local"
               className="input"
               min={initial ? undefined : todayISO()}
               value={values.dueDate}
@@ -144,7 +143,7 @@ export default function AssignmentForm({ initial, students, onSave, onClose }) {
           </div>
           <div>
             <label htmlFor="f-driveLink" className="label">
-              Drive link (submission folder)
+              OneDrive link (submission folder)
             </label>
             <input
               {...field('driveLink')}
@@ -152,60 +151,73 @@ export default function AssignmentForm({ initial, students, onSave, onClose }) {
               className="input"
               value={values.driveLink}
               onChange={(e) => update('driveLink', e.target.value)}
-              placeholder="https://drive.google.com/…"
             />
             <ErrorText errors={errors} k="driveLink" />
           </div>
         </div>
 
-        <fieldset>
-          <legend className="label">Assign to</legend>
-          <div className="flex gap-4 text-sm">
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="assign-mode"
-                checked={values.assignedTo === 'all'}
-                onChange={() => update('assignedTo', 'all')}
-                className="accent-brand-600"
-              />
-              All students
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="assign-mode"
-                checked={values.assignedTo !== 'all'}
-                onChange={() => update('assignedTo', [])}
-                className="accent-brand-600"
-              />
-              Selected students
-            </label>
-          </div>
-
-          {values.assignedTo !== 'all' && (
-            <div className="mt-3 grid gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700 sm:grid-cols-2">
-              {students.map((s) => (
-                <label
-                  key={s.id}
-                  className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"
-                >
-                  <input
-                    type="checkbox"
-                    checked={values.assignedTo.includes(s.id)}
-                    onChange={() => toggleStudent(s.id)}
-                    className="h-4 w-4 accent-brand-600"
-                  />
-                  {s.name}
-                </label>
-              ))}
+        <label className="label">
+          Submission type
+          <select
+            disabled={!!initial}
+            className="input"
+            value={values.group ? 'Group' : 'Individual'}
+            onChange={(e) => setValues({ ...values, group: e.target.value === 'Group', assignedTo: 'all' })}
+          >
+            <option>Individual</option>
+            <option>Group</option>
+          </select>
+        </label>
+        {!values.group && (
+          <fieldset>
+            <legend className="label">Assign to</legend>
+            <div className="flex gap-4 text-sm">
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="assign-mode"
+                  checked={values.assignedTo === 'all'}
+                  onChange={() => update('assignedTo', 'all')}
+                  className="accent-brand-600"
+                />
+                All students
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="assign-mode"
+                  checked={values.assignedTo !== 'all'}
+                  onChange={() => update('assignedTo', [])}
+                  className="accent-brand-600"
+                />
+                Selected students
+              </label>
             </div>
-          )}
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {selectedCount} student{selectedCount === 1 ? '' : 's'} will receive this assignment.
-          </p>
-          <ErrorText errors={errors} k="assignedTo" />
-        </fieldset>
+
+            {values.assignedTo !== 'all' && (
+              <div className="mt-3 grid gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700 sm:grid-cols-2">
+                {students.map((s) => (
+                  <label
+                    key={s.id}
+                    className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={values.assignedTo.includes(s.id)}
+                      onChange={() => toggleStudent(s.id)}
+                      className="h-4 w-4 accent-brand-600"
+                    />
+                    {s.name}
+                  </label>
+                ))}
+              </div>
+            )}
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              {selectedCount} student{selectedCount === 1 ? '' : 's'} will receive this assignment.
+            </p>
+            <ErrorText errors={errors} k="assignedTo" />
+          </fieldset>
+        )}
       </form>
     </Modal>
   )

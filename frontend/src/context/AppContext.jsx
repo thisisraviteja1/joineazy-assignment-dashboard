@@ -11,7 +11,7 @@ export function AppProvider({ children }) {
   const [error, setError] = useState(null)
   const [currentUserId, setCurrentUserId] = useState(() => {
     try {
-      return JSON.parse(atob(localStorage.getItem(SESSION_KEY).split(".")[1])).sub
+      return JSON.parse(atob(localStorage.getItem(SESSION_KEY).split('.')[1])).sub
     } catch {
       return null
     }
@@ -62,7 +62,8 @@ export function AppProvider({ children }) {
   // Keep the selected account across refreshes and clear it on logout.
   const switchUser = (userId) => {
     try {
-      if (userId) localStorage.setItem(SESSION_KEY, "demo."+btoa(JSON.stringify({sub:userId}))+"."+createId("session"))
+      if (userId)
+        localStorage.setItem(SESSION_KEY, 'demo.' + btoa(JSON.stringify({ sub: userId })) + '.' + createId('session'))
       else localStorage.removeItem(SESSION_KEY)
       setCurrentUserId(userId)
     } catch {
@@ -106,10 +107,17 @@ export function AppProvider({ children }) {
 
   // ---- Student actions -----------------------------------------------------
   const markSubmitted = (assignmentId) => {
- const a=data.assignments.find(a=>a.id===assignmentId)
- const team=data.groups.find(g=>g.course===a?.course&&g.members[0]===currentUserId)
- const key=a?.group?team?.id:currentUserId
- if(!a||!key||currentUser.role!=='student'||data.submissions[a.id]?.[key]||(a.assignedTo!=='all'&&!a.assignedTo.includes(currentUserId)))return
+    const a = data.assignments.find((a) => a.id === assignmentId)
+    const team = data.groups.find((g) => g.course === a?.course && g.members[0] === currentUserId)
+    const key = a?.group ? team?.id : currentUserId
+    if (
+      !a ||
+      !key ||
+      currentUser.role !== 'student' ||
+      data.submissions[a.id]?.[key] ||
+      (a.assignedTo !== 'all' && !a.assignedTo.includes(currentUserId))
+    )
+      return
     setData((d) => ({
       ...d,
       submissions: {
@@ -119,17 +127,29 @@ export function AppProvider({ children }) {
     }))
   }
 
-  const register=fields=>{
- const id=createId('user')
- setData(d=>({...d,users:[...d.users,{...fields,id}]}))
- switchUser(id)
-}
-const join=(course,id,name)=>setData(d=>{
- if(currentUser.role!=='student'||d.groups.some(g=>g.course===course&&g.members.includes(currentUserId)))return d
- const groups=id?d.groups.map(g=>g.id===id&&g.course===course?{...g,members:[...g.members,currentUserId]}:g):[...d.groups,{course,id:createId('team'),name,members:[currentUserId]}]
- return {...d,groups}
-})
-const value = {register,join,groups:data?.groups??[],
+  const register = (fields) => {
+    const id = createId('user')
+    setData((d) => ({ ...d, users: [...d.users, { ...fields, id }] }))
+    switchUser(id)
+  }
+  const join = (course, id, name) =>
+    setData((d) => {
+      if (
+        currentUser.role !== 'student' ||
+        d.groups.some((g) => g.course === course && g.members.includes(currentUserId))
+      )
+        return d
+      const groups = id
+        ? d.groups.map((g) =>
+            g.id === id && g.course === course ? { ...g, members: [...g.members, currentUserId] } : g,
+          )
+        : [...d.groups, { course, id: createId('team'), name, members: [currentUserId] }]
+      return { ...d, groups }
+    })
+  const value = {
+    register,
+    join,
+    groups: data?.groups ?? [],
     status,
     error,
     retry: () => reload(loadState),

@@ -11,8 +11,8 @@ export default function SubmitConfirmation({ assignment, onConfirm, onCancel }) 
       message={
         <>
           <p>
-            Have you uploaded your work for <strong>{assignment.title}</strong>? Confirming marks it as submitted
-            for your professor. This cannot be undone.
+            Have you uploaded your work for <strong>{assignment.title}</strong>? Confirming marks it as submitted for
+            your professor. This cannot be undone.
           </p>
           <a
             href={assignment.driveLink}

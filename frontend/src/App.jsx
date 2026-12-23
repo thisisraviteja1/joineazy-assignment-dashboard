@@ -2,8 +2,7 @@ import { AppProvider, useApp } from './context/AppContext'
 import { useTheme } from './hooks/useTheme'
 import Header from './components/layout/Header'
 import LoginPage from './components/auth/LoginPage'
-import StudentDashboard from './components/StudentDashboard'
-import AdminDashboard from './components/AdminDashboard'
+import Courses from './components/Courses'
 import LoadingState from './components/common/LoadingState'
 import ErrorState from './components/common/ErrorState'
 
@@ -34,7 +33,7 @@ function AppContent() {
           {error}
         </p>
       )}
-      {!currentUser ? <LoginPage /> : currentUser.role === 'admin' ? <AdminDashboard /> : <StudentDashboard />}
+      {!currentUser ? <LoginPage /> : <Courses />}
     </>
   )
 }
